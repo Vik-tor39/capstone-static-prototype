@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Routes, Route, Link, Navigate, useLocation } from "react-router";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Cell, PieChart, Pie, Legend, Tooltip, ResponsiveContainer } from "recharts";
 
 /* ─── Design tokens ─── */
@@ -2945,9 +2946,22 @@ const pageComponents: Record<Page, React.ComponentType> = {
   traceability: OrderTraceabilityPage,
 };
 
+const pagePaths: Record<Page, string> = {
+  quote: "/cotizador",
+  catalogue: "/catalogo",
+  "design-system": "/design-system",
+  flow: "/flujo-whatsapp",
+  inbox: "/panel-conversaciones",
+  "new-order": "/nueva-orden",
+  workshop: "/taller",
+  traceability: "/trazabilidad",
+  indicators: "/indicadores",
+};
+
+const pageOrder: Page[] = ["quote", "catalogue", "design-system", "flow", "inbox", "new-order", "workshop", "traceability", "indicators"];
+
 export default function App() {
-  const [page, setPage] = useState<Page>("quote");
-  const ActivePage = pageComponents[page];
+  const location = useLocation();
 
   return (
     <div>
@@ -2966,10 +2980,10 @@ export default function App() {
           boxShadow: "0 4px 20px rgba(0,0,0,.25)",
         }}
       >
-        {(["quote", "catalogue", "design-system", "flow", "inbox", "new-order", "workshop", "traceability", "indicators"] as Page[]).map((p) => (
-          <button
+        {pageOrder.map((p) => (
+          <Link
             key={p}
-            onClick={() => setPage(p)}
+            to={pagePaths[p]}
             style={{
               fontFamily: fontBody,
               fontSize: 12,
@@ -2979,18 +2993,24 @@ export default function App() {
               padding: "6px 14px",
               borderRadius: 6,
               border: "none",
-              cursor: "pointer",
-              background: page === p ? C.gold : "rgba(255,255,255,.08)",
-              color: page === p ? C.white : "rgba(255,255,255,.6)",
+              textDecoration: "none",
+              background: location.pathname === pagePaths[p] ? C.gold : "rgba(255,255,255,.08)",
+              color: location.pathname === pagePaths[p] ? C.white : "rgba(255,255,255,.6)",
               transition: "all .15s",
             }}
           >
             {pageLabels[p]}
-          </button>
+          </Link>
         ))}
       </div>
 
-      <ActivePage />
+      <Routes>
+        <Route path="/" element={<Navigate to={pagePaths.quote} replace />} />
+        {pageOrder.map((p) => {
+          const PageComponent = pageComponents[p];
+          return <Route key={p} path={pagePaths[p]} element={<PageComponent />} />;
+        })}
+      </Routes>
     </div>
   );
 }
