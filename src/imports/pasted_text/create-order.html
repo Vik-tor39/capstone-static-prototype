@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crear orden de producción — Panel Joyería Xavier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:#1A1613; --ink-soft:#4A423A; --ink-muted:#857C70;
+    --gold:#8C6A3F; --gold-light:#B8956A; --gold-wash:#EFE6D6;
+    --ivory:#F5F1EA; --sand:#EDE8DF; --white:#FFFFFF; --line:#DED7C9;
+    --sage:#6B8560; --sage-bg:#E7EEE3; --amber:#B8862F; --amber-bg:#F5EAD3;
+    --slate:#5E6B78; --slate-bg:#E5E9ED;
+    --radius:10px; --radius-sm:6px;
+    --shadow:0 1px 3px rgba(26,22,19,.08), 0 4px 16px rgba(26,22,19,.05);
+    --font-display:'Fraunces',Georgia,serif; --font-body:'Inter',system-ui,sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:var(--font-body); color:var(--ink); background:var(--sand); line-height:1.5; min-height:100vh; }
+
+  .panelbar { background:var(--ink); color:#fff; padding:0 22px; display:flex; align-items:center; gap:18px; height:58px; }
+  .brand { font-family:var(--font-display); font-size:19px; font-weight:500; }
+  .brand span { color:var(--gold-light); }
+  .panelbar nav { display:flex; gap:4px; margin-left:14px; }
+  .panelbar nav a { color:rgba(255,255,255,.7); font-size:13.5px; font-weight:500; padding:7px 13px; border-radius:var(--radius-sm); text-decoration:none; }
+  .panelbar nav a.active { background:rgba(255,255,255,.1); color:#fff; }
+  .panelbar .user { margin-left:auto; display:flex; align-items:center; gap:9px; font-size:13px; }
+  .avatar { width:30px; height:30px; border-radius:50%; background:var(--gold); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; }
+
+  .wrap { max-width:920px; margin:0 auto; padding:22px; }
+  .crumb { font-size:13px; color:var(--ink-muted); margin-bottom:10px; }
+  .crumb a { color:var(--gold); text-decoration:none; }
+  .page-h { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:8px; }
+  .page-h h1 { font-family:var(--font-display); font-size:24px; font-weight:500; }
+
+  /* Aviso de origen (pre-cargado desde conversación) */
+  .origin { display:flex; align-items:center; gap:11px; background:var(--gold-wash); border:1px solid var(--gold-light); border-radius:var(--radius-sm); padding:11px 15px; margin-bottom:22px; font-size:13px; }
+  .origin .oi { width:26px; height:26px; border-radius:6px; background:var(--gold); color:#fff; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
+  .origin b { color:var(--gold); }
+
+  .card { background:var(--white); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); margin-bottom:20px; }
+  .card-h { padding:15px 20px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; }
+  .card-h .n { width:22px; height:22px; border-radius:50%; background:var(--ink); color:#fff; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .card-h h2 { font-size:14px; font-weight:700; }
+  .card-b { padding:20px; }
+
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+  .field { display:flex; flex-direction:column; gap:6px; }
+  .field.full { grid-column:1 / -1; }
+  .field label { font-size:12.5px; font-weight:600; color:var(--ink-soft); }
+  .field label .req { color:var(--terra, #B0654A); }
+  .field input, .field select, .field textarea { font-family:var(--font-body); font-size:14px; padding:10px 12px; border:1.5px solid var(--line); border-radius:var(--radius-sm); background:var(--white); color:var(--ink); outline:none; transition:border-color .15s; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color:var(--gold); }
+  .field textarea { resize:vertical; min-height:64px; }
+  .field .hint { font-size:11px; color:var(--ink-muted); }
+  .prefilled { background:var(--gold-wash) !important; border-color:var(--gold-light) !important; }
+
+  /* Cliente seleccionado */
+  .client-chip { display:flex; align-items:center; gap:12px; background:var(--ivory); border:1.5px solid var(--gold-light); border-radius:var(--radius-sm); padding:12px 15px; }
+  .client-chip .cav { width:40px; height:40px; border-radius:50%; background:var(--gold); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px; }
+  .client-chip .cinfo { flex:1; }
+  .client-chip .cname { font-size:14.5px; font-weight:600; }
+  .client-chip .cmeta { font-size:12px; color:var(--ink-muted); }
+  .client-chip .cch { font-size:10px; font-weight:600; color:var(--ink-muted); background:var(--sand); padding:2px 7px; border-radius:4px; text-transform:uppercase; }
+  .client-chip .change { font-size:12.5px; color:var(--gold); font-weight:600; cursor:pointer; background:none; border:none; }
+
+  /* Ph fotografía */
+  .photo-drop { border:1.5px dashed var(--line); border-radius:var(--radius-sm); height:100%; min-height:112px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:var(--ink-muted); cursor:pointer; background:var(--ivory); }
+  .photo-drop .pi { font-size:26px; color:var(--gold-light); }
+  .photo-drop span { font-size:12px; }
+
+  /* Resumen financiero */
+  .fin-summary { background:var(--ivory); border-radius:var(--radius-sm); padding:14px 16px; margin-top:4px; }
+  .fin-row { display:flex; justify-content:space-between; font-size:13.5px; padding:5px 0; }
+  .fin-row.total { border-top:1px solid var(--line); margin-top:6px; padding-top:10px; font-weight:700; font-size:15px; }
+  .fin-row.total .v { color:var(--gold); }
+  .fin-row .saldo { color:var(--amber); font-weight:600; }
+
+  .actions { display:flex; justify-content:flex-end; gap:12px; padding-bottom:40px; }
+  .btn { font-family:var(--font-body); font-size:14px; font-weight:600; padding:12px 24px; border-radius:var(--radius-sm); border:none; cursor:pointer; }
+  .btn-primary { background:var(--gold); color:#fff; }
+  .btn-primary:hover { background:#7a5c35; }
+  .btn-ghost { background:transparent; color:var(--ink-soft); }
+  .btn-ghost:hover { background:var(--sand); }
+
+  @media (max-width:720px){ .grid2,.grid3{grid-template-columns:1fr;} .panelbar nav{display:none;} }
+</style>
+</head>
+<body>
+
+  <div class="panelbar">
+    <div class="brand">Joyería <span>Xavier</span></div>
+    <nav>
+      <a href="#">Conversaciones</a>
+      <a href="#">Clientes</a>
+      <a href="#" class="active">Órdenes</a>
+      <a href="#">Indicadores</a>
+    </nav>
+    <div class="user"><span>Olga Rojas</span><div class="avatar">OR</div></div>
+  </div>
+
+  <div class="wrap">
+    <div class="crumb"><a href="#">Órdenes</a> › Nueva orden de producción</div>
+    <div class="page-h">
+      <h1>Crear orden de producción</h1>
+    </div>
+
+    <!-- Origen: llegó desde el atajo de la conversación -->
+    <div class="origin">
+      <div class="oi">↳</div>
+      <div>Orden iniciada desde la <b>conversación escalada de Andrés</b>. El cliente y los datos del producto se han pre-cargado desde la ficha de contexto.</div>
+    </div>
+
+    <!-- 1. Cliente -->
+    <div class="card">
+      <div class="card-h"><span class="n">1</span><h2>Cliente</h2></div>
+      <div class="card-b">
+        <div class="client-chip">
+          <div class="cav">A</div>
+          <div class="cinfo">
+            <div class="cname">Andrés Suquilanda <span class="cch">WhatsApp</span></div>
+            <div class="cmeta">Registro seleccionado desde la base de datos operacional</div>
+          </div>
+          <button class="change">Cambiar cliente</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Producto -->
+    <div class="card">
+      <div class="card-h"><span class="n">2</span><h2>Producto</h2></div>
+      <div class="card-b">
+        <div class="grid2" style="grid-template-columns:1fr 1fr; align-items:start;">
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="field">
+              <label>Código de producto <span class="req">*</span></label>
+              <input type="text" class="prefilled" value="ANL-SOL-018">
+            </div>
+            <div class="field">
+              <label>Características <span class="req">*</span></label>
+              <textarea class="prefilled">Anillo solitario · Oro 18k · Zafiro central · Talla 9 · Grabado interior personalizado (a definir con cliente)</textarea>
+            </div>
+            <div class="field">
+              <label>Peso promedio (g)</label>
+              <input type="text" placeholder="Ej. 4.5">
+              <span class="hint">Peso estimado de material; se ajusta al finalizar la pieza.</span>
+            </div>
+          </div>
+          <div class="field">
+            <label>Fotografía de referencia</label>
+            <div class="photo-drop">
+              <span class="pi">◆</span>
+              <span>Arrastra o selecciona una imagen</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Fechas -->
+    <div class="card">
+      <div class="card-h"><span class="n">3</span><h2>Fechas comprometidas</h2></div>
+      <div class="card-b">
+        <div class="grid3">
+          <div class="field">
+            <label>Emisión <span class="req">*</span></label>
+            <input type="date" value="2026-07-05">
+          </div>
+          <div class="field">
+            <label>Entrega al taller <span class="req">*</span></label>
+            <input type="date" value="2026-07-07">
+          </div>
+          <div class="field">
+            <label>Entrega al cliente <span class="req">*</span></label>
+            <input type="date" value="2026-07-18">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Datos financieros -->
+    <div class="card">
+      <div class="card-h"><span class="n">4</span><h2>Datos financieros</h2></div>
+      <div class="card-b">
+        <div class="grid2">
+          <div class="field">
+            <label>Total de venta ($) <span class="req">*</span></label>
+            <input type="number" id="total" value="860" oninput="calc()">
+          </div>
+          <div class="field">
+            <label>Abono ($)</label>
+            <input type="number" id="abono" value="300" oninput="calc()">
+          </div>
+        </div>
+        <div class="fin-summary">
+          <div class="fin-row"><span>Total de venta</span><span id="s-total">$860.00</span></div>
+          <div class="fin-row"><span>Abono recibido</span><span id="s-abono">$300.00</span></div>
+          <div class="fin-row total"><span>Saldo pendiente</span><span class="v saldo" id="s-saldo">$560.00</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-ghost">Cancelar</button>
+      <button class="btn btn-primary">Crear orden y enviar al taller</button>
+    </div>
+  </div>
+
+<script>
+  function money(n){ return '$' + Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+  function calc(){
+    const total = parseFloat(document.getElementById('total').value)||0;
+    const abono = parseFloat(document.getElementById('abono').value)||0;
+    const saldo = Math.max(0, total - abono);
+    document.getElementById('s-total').textContent = money(total);
+    document.getElementById('s-abono').textContent = money(abono);
+    document.getElementById('s-saldo').textContent = money(saldo);
+  }
+  calc();
+</script>
+</body>
+</html>

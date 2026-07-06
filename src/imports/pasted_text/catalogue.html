@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catálogo — Joyería Xavier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:#1A1613; --ink-soft:#4A423A; --ink-muted:#857C70;
+    --gold:#8C6A3F; --gold-light:#B8956A; --gold-wash:#EFE6D6;
+    --ivory:#F5F1EA; --sand:#EDE8DF; --white:#FFFFFF; --line:#DED7C9;
+    --radius:10px; --radius-sm:6px;
+    --shadow:0 1px 3px rgba(26,22,19,.08), 0 4px 16px rgba(26,22,19,.05);
+    --font-display:'Fraunces',Georgia,serif; --font-body:'Inter',system-ui,sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:var(--font-body); color:var(--ink); background:var(--ivory); line-height:1.5; }
+
+  /* Header público */
+  .nav {
+    display:flex; align-items:center; gap:32px; padding:20px 48px;
+    background:var(--ivory); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:10;
+  }
+  .logo { font-family:var(--font-display); font-size:24px; font-weight:500; letter-spacing:.02em; }
+  .logo span { color:var(--gold); }
+  .nav-links { display:flex; gap:26px; margin-left:8px; }
+  .nav-links a { color:var(--ink-soft); text-decoration:none; font-size:14.5px; font-weight:500; }
+  .nav-links a.active { color:var(--gold); }
+  .btn { font-family:var(--font-body); font-size:14px; font-weight:600; padding:10px 20px; border-radius:var(--radius-sm); border:none; cursor:pointer; transition:all .15s; }
+  .btn-primary { background:var(--gold); color:var(--white); }
+  .btn-primary:hover { background:#7a5c35; }
+  .btn-secondary { background:transparent; color:var(--gold); border:1.5px solid var(--gold); }
+
+  /* Hero */
+  .hero { padding:64px 48px 48px; max-width:1200px; margin:0 auto; }
+  .hero-eyebrow { font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:600; }
+  .hero h1 { font-family:var(--font-display); font-size:48px; font-weight:500; letter-spacing:-.01em; margin:12px 0 14px; max-width:640px; line-height:1.08; }
+  .hero p { font-size:16.5px; color:var(--ink-soft); max-width:520px; }
+
+  /* Barra de filtros */
+  .catalog { max-width:1200px; margin:0 auto; padding:8px 48px 80px; }
+  .filters { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:32px; padding-bottom:24px; border-bottom:1px solid var(--line); }
+  .filter-label { font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-muted); font-weight:600; margin-right:6px; }
+  .chip { font-size:13.5px; font-weight:500; padding:8px 16px; border-radius:100px; border:1.5px solid var(--line); background:var(--white); color:var(--ink-soft); cursor:pointer; transition:all .15s; }
+  .chip:hover { border-color:var(--gold-light); }
+  .chip.active { background:var(--gold); color:var(--white); border-color:var(--gold); }
+  .catalog-count { margin-left:auto; font-size:13.5px; color:var(--ink-muted); }
+
+  /* Grid de productos */
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:28px; }
+  .product { background:var(--white); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); cursor:pointer; transition:transform .18s, box-shadow .18s; }
+  .product:hover { transform:translateY(-4px); box-shadow:0 8px 28px rgba(26,22,19,.12); }
+  .product .ph { height:210px; background:linear-gradient(135deg, var(--gold-wash), var(--sand)); display:flex; align-items:center; justify-content:center; font-size:42px; color:var(--gold-light); position:relative; }
+  .product .tag { position:absolute; top:12px; left:12px; font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; background:rgba(255,255,255,.9); color:var(--gold); padding:4px 10px; border-radius:100px; }
+  .product .pbody { padding:16px 18px 20px; }
+  .product .pname { font-family:var(--font-display); font-size:19px; font-weight:500; }
+  .product .pmat { font-size:13px; color:var(--ink-muted); margin:3px 0 12px; }
+  .product .pfoot { display:flex; align-items:center; justify-content:space-between; }
+  .product .pprice { font-size:17px; font-weight:700; color:var(--gold); }
+  .product .pquote { font-size:12.5px; font-weight:600; color:var(--ink-soft); }
+
+  footer { background:var(--ink); color:rgba(255,255,255,.7); padding:32px 48px; font-size:13px; text-align:center; }
+  footer span { color:var(--gold-light); }
+
+  @media (max-width:640px){ .nav{padding:16px 20px; gap:16px;} .nav-links{display:none;} .hero{padding:40px 20px;} .hero h1{font-size:34px;} .catalog{padding:8px 20px 60px;} }
+</style>
+</head>
+<body>
+
+  <nav class="nav">
+    <div class="logo">Joyería <span>Xavier</span></div>
+    <div class="nav-links">
+      <a href="#" class="active">Catálogo</a>
+      <a href="#">Personalizadas</a>
+      <a href="#">Nosotros</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-eyebrow">Joyería artesanal · Quito</div>
+    <h1>Piezas en oro y plata, hechas a tu medida</h1>
+    <p>Explora el catálogo, personaliza tu joya y obtén una cotización al instante, sin esperar respuesta.</p>
+  </section>
+
+  <section class="catalog">
+    <div class="filters">
+      <span class="filter-label">Categoría</span>
+      <button class="chip active">Todo</button>
+      <button class="chip">Anillos</button>
+      <button class="chip">Cadenas</button>
+      <button class="chip">Pulseras</button>
+      <button class="chip">Aretes</button>
+      <span class="filter-label" style="margin-left:16px;">Material</span>
+      <button class="chip">Oro 18k</button>
+      <button class="chip">Plata 925</button>
+      <span class="catalog-count">24 piezas</span>
+    </div>
+
+    <div class="grid">
+      <div class="product"><div class="ph">◆<span class="tag">Personalizable</span></div><div class="pbody"><div class="pname">Anillo Solitario</div><div class="pmat">Oro 18k · piedra central</div><div class="pfoot"><span class="pprice">Desde $480</span><span class="pquote">Cotizar →</span></div></div></div>
+      <div class="product"><div class="ph">❋<span class="tag">Personalizable</span></div><div class="pbody"><div class="pname">Anillo Trilogía</div><div class="pmat">Oro 18k · tres piedras</div><div class="pfoot"><span class="pprice">Desde $690</span><span class="pquote">Cotizar →</span></div></div></div>
+      <div class="product"><div class="ph">⬗</div><div class="pbody"><div class="pname">Cadena Veneciana</div><div class="pmat">Plata 925 · 45 cm</div><div class="pfoot"><span class="pprice">Desde $95</span><span class="pquote">Cotizar →</span></div></div></div>
+      <div class="product"><div class="ph">◈<span class="tag">Personalizable</span></div><div class="pbody"><div class="pname">Argollas Matrimonio</div><div class="pmat">Oro 18k · par grabable</div><div class="pfoot"><span class="pprice">Desde $560</span><span class="pquote">Cotizar →</span></div></div></div>
+      <div class="product"><div class="ph">✦</div><div class="pbody"><div class="pname">Aretes Gota</div><div class="pmat">Oro 18k · circón</div><div class="pfoot"><span class="pprice">Desde $220</span><span class="pquote">Cotizar →</span></div></div></div>
+      <div class="product"><div class="ph">◇</div><div class="pbody"><div class="pname">Pulsera Tejida</div><div class="pmat">Plata 925 · ajustable</div><div class="pfoot"><span class="pprice">Desde $130</span><span class="pquote">Cotizar →</span></div></div></div>
+      <div class="product"><div class="ph">❖<span class="tag">Personalizable</span></div><div class="pbody"><div class="pname">Dije Personalizado</div><div class="pmat">Oro 18k · inicial o figura</div><div class="pfoot"><span class="pprice">Desde $180</span><span class="pquote">Cotizar →</span></div></div></div>
+      <div class="product"><div class="ph">⬖</div><div class="pbody"><div class="pname">Cadena Cubana</div><div class="pmat">Oro 18k · eslabón grueso</div><div class="pfoot"><span class="pprice">Desde $840</span><span class="pquote">Cotizar →</span></div></div></div>
+    </div>
+  </section>
+
+  <footer>Joyería <span>Xavier</span> · Diseño y fabricación artesanal · Quito, Ecuador</footer>
+
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taller — Órdenes de producción · Joyería Xavier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:#1A1613; --ink-soft:#4A423A; --ink-muted:#857C70;
+    --gold:#8C6A3F; --gold-light:#B8956A; --gold-wash:#EFE6D6;
+    --ivory:#F5F1EA; --sand:#EDE8DF; --white:#FFFFFF; --line:#DED7C9;
+    --sage:#6B8560; --sage-bg:#E7EEE3; --amber:#B8862F; --amber-bg:#F5EAD3;
+    --terra:#B0654A; --terra-bg:#F3E1DA; --slate:#5E6B78; --slate-bg:#E5E9ED;
+    --radius:10px; --radius-sm:6px;
+    --shadow:0 1px 3px rgba(26,22,19,.08), 0 4px 16px rgba(26,22,19,.05);
+    --font-display:'Fraunces',Georgia,serif; --font-body:'Inter',system-ui,sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { height:100%; }
+  body { font-family:var(--font-body); color:var(--ink); background:var(--sand); line-height:1.5; display:flex; flex-direction:column; height:100vh; overflow:hidden; }
+
+  .panelbar { background:var(--ink); color:#fff; padding:0 22px; display:flex; align-items:center; gap:18px; height:58px; flex-shrink:0; }
+  .brand { font-family:var(--font-display); font-size:19px; font-weight:500; }
+  .brand span { color:var(--gold-light); }
+  .panelbar nav { display:flex; gap:4px; margin-left:14px; }
+  .panelbar nav a { color:rgba(255,255,255,.7); font-size:13.5px; font-weight:500; padding:7px 13px; border-radius:var(--radius-sm); text-decoration:none; }
+  .panelbar nav a.active { background:rgba(255,255,255,.1); color:#fff; }
+  .panelbar .user { margin-left:auto; display:flex; align-items:center; gap:9px; font-size:13px; }
+  .panelbar .role { font-size:10.5px; background:rgba(184,149,106,.25); color:var(--gold-light); padding:2px 8px; border-radius:100px; font-weight:600; letter-spacing:.03em; }
+  .avatar { width:30px; height:30px; border-radius:50%; background:var(--gold); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; }
+
+  .page-title { padding:16px 22px 12px; flex-shrink:0; }
+  .page-title h1 { font-family:var(--font-display); font-size:22px; font-weight:500; }
+  .page-title .sub { font-size:13px; color:var(--ink-muted); }
+
+  .work { flex:1; display:grid; grid-template-columns:340px 1fr; gap:0; margin:0 22px 22px; background:var(--white); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); min-height:0; }
+
+  /* Cola */
+  .queue { border-right:1px solid var(--line); display:flex; flex-direction:column; min-height:0; }
+  .queue-head { padding:14px 16px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+  .queue-head .qt { font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-muted); font-weight:600; }
+  .queue-head .cnt { background:var(--amber-bg); color:var(--amber); font-size:11px; font-weight:700; padding:2px 9px; border-radius:100px; }
+  .queue-list { overflow-y:auto; flex:1; }
+  .order { padding:14px 16px; border-bottom:1px solid var(--sand); cursor:pointer; transition:background .12s; }
+  .order:hover { background:var(--ivory); }
+  .order.active { background:var(--gold-wash); border-left:3px solid var(--gold); padding-left:13px; }
+  .order .otop { display:flex; align-items:center; justify-content:space-between; margin-bottom:5px; }
+  .order .oid { font-size:13.5px; font-weight:700; color:var(--gold); }
+  .order .ocust { font-size:13px; color:var(--ink); }
+  .order .oprod { font-size:12px; color:var(--ink-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; }
+  .badge { display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:600; padding:3px 9px; border-radius:100px; }
+  .badge::before { content:""; width:5px; height:5px; border-radius:50%; background:currentColor; }
+  .b-amber { color:var(--amber); background:var(--amber-bg); }
+  .b-sage { color:var(--sage); background:var(--sage-bg); }
+  .b-slate { color:var(--slate); background:var(--slate-bg); }
+  .new-dot { width:8px; height:8px; border-radius:50%; background:var(--terra); display:inline-block; }
+
+  /* Detalle */
+  .detail { display:flex; flex-direction:column; min-height:0; overflow-y:auto; }
+  .detail-head { padding:20px 24px 16px; border-bottom:1px solid var(--line); }
+  .detail-head .dtop { display:flex; align-items:center; gap:12px; margin-bottom:4px; }
+  .detail-head h2 { font-family:var(--font-display); font-size:22px; font-weight:500; }
+  .detail-head .dmeta { font-size:13px; color:var(--ink-muted); }
+  .detail-body { padding:20px 24px; }
+
+  /* Bloque acuse pendiente (CU-3.2) */
+  .ack { background:var(--amber-bg); border:1px solid #E4C87A; border-radius:var(--radius); padding:18px 20px; margin-bottom:24px; display:flex; align-items:center; gap:16px; }
+  .ack .ack-txt { flex:1; }
+  .ack .ack-txt b { font-size:14px; }
+  .ack .ack-txt span { font-size:12.5px; color:var(--ink-soft); display:block; margin-top:2px; }
+  .btn { font-family:var(--font-body); font-size:14px; font-weight:600; padding:11px 20px; border-radius:var(--radius-sm); border:none; cursor:pointer; }
+  .btn-primary { background:var(--gold); color:#fff; }
+  .btn-primary:hover { background:#7a5c35; }
+  .btn-sage { background:var(--sage); color:#fff; }
+
+  /* Datos de la pieza */
+  .specs { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin-bottom:26px; }
+  .spec { background:var(--ivory); border-radius:var(--radius-sm); padding:12px 14px; }
+  .spec .sk { font-size:11px; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-muted); font-weight:600; }
+  .spec .sv { font-size:14px; font-weight:600; margin-top:3px; }
+
+  /* Stepper de etapas (CU-3.3) */
+  .stage-sec h3 { font-size:13px; font-weight:700; margin-bottom:4px; }
+  .stage-sec .sh { font-size:12.5px; color:var(--ink-muted); margin-bottom:18px; }
+  .stepper { display:flex; flex-direction:column; gap:0; margin-bottom:22px; }
+  .stage { display:flex; gap:14px; position:relative; padding-bottom:18px; }
+  .stage:last-child { padding-bottom:0; }
+  .stage .rail { position:absolute; left:13px; top:26px; bottom:-4px; width:2px; background:var(--line); }
+  .stage:last-child .rail { display:none; }
+  .stage .mk { width:28px; height:28px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; z-index:1; }
+  .stage.done .mk { background:var(--sage); color:#fff; }
+  .stage.done .rail { background:var(--sage); }
+  .stage.current .mk { background:var(--gold); color:#fff; box-shadow:0 0 0 4px var(--gold-wash); }
+  .stage.pending .mk { background:var(--sand); color:var(--ink-muted); border:1.5px solid var(--line); }
+  .stage .si { flex:1; }
+  .stage .sname { font-size:14px; font-weight:600; }
+  .stage.pending .sname { color:var(--ink-muted); }
+  .stage .stime { font-size:11.5px; color:var(--ink-muted); margin-top:1px; }
+  .stage.current .si { padding-bottom:4px; }
+  .stage-action { margin-left:42px; margin-top:2px; }
+
+  .foot-note { font-size:11.5px; color:var(--ink-muted); font-style:italic; padding-top:14px; border-top:1px solid var(--sand); }
+
+  @media (max-width:900px){ .work{grid-template-columns:1fr;} .queue{display:none;} .specs{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+
+  <div class="panelbar">
+    <div class="brand">Joyería <span>Xavier</span></div>
+    <nav>
+      <a href="#" class="active">Órdenes</a>
+    </nav>
+    <div class="user"><span class="role">Equipo de taller</span><span>David Mora</span><div class="avatar">DM</div></div>
+  </div>
+
+  <div class="page-title">
+    <h1>Órdenes de producción</h1>
+    <div class="sub">Cola de trabajo del taller. Confirma la recepción de nuevas órdenes y actualiza su etapa productiva.</div>
+  </div>
+
+  <div class="work">
+
+    <!-- Cola -->
+    <div class="queue">
+      <div class="queue-head">
+        <span class="qt">Cola de taller</span>
+        <span class="cnt">1 nueva</span>
+      </div>
+      <div class="queue-list">
+        <div class="order">
+          <div class="otop"><span class="oid">#ORD-1044</span><span class="new-dot" title="Nueva"></span></div>
+          <div class="ocust">Andrés Suquilanda</div>
+          <div class="oprod">Anillo solitario · Oro 18k · Zafiro</div>
+          <div style="margin-top:7px;"><span class="badge b-amber">Pendiente de acuse</span></div>
+        </div>
+        <div class="order active">
+          <div class="otop"><span class="oid">#ORD-1042</span></div>
+          <div class="ocust">Carla Méndez</div>
+          <div class="oprod">Cadena veneciana · Plata 925</div>
+          <div style="margin-top:7px;"><span class="badge b-sage">En producción</span></div>
+        </div>
+        <div class="order">
+          <div class="otop"><span class="oid">#ORD-1039</span></div>
+          <div class="ocust">Luis Paredes</div>
+          <div class="oprod">Aretes gota · Oro 18k</div>
+          <div style="margin-top:7px;"><span class="badge b-sage">En producción</span></div>
+        </div>
+        <div class="order">
+          <div class="otop"><span class="oid">#ORD-1031</span></div>
+          <div class="ocust">Sofía Torres</div>
+          <div class="oprod">Pulsera tejida · Plata 925</div>
+          <div style="margin-top:7px;"><span class="badge b-slate">Entregada</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detalle -->
+    <div class="detail">
+      <div class="detail-head">
+        <div class="dtop">
+          <h2>#ORD-1042</h2>
+          <span class="badge b-sage">En producción</span>
+        </div>
+        <div class="dmeta">Carla Méndez · creada por María Flores · 01 jul 2026, 15:20</div>
+      </div>
+
+      <div class="detail-body">
+
+        <!-- CU-3.2 · Acuse ya confirmado -->
+        <div class="ack" style="background:var(--sage-bg); border-color:#B4CBA8;">
+          <div class="ack-txt">
+            <b>Acuse de recibo confirmado</b>
+            <span>Recibida por David Mora · 01 jul 2026, 16:05. La orden está en producción.</span>
+          </div>
+        </div>
+
+        <!-- Datos de la pieza -->
+        <div class="specs">
+          <div class="spec"><div class="sk">Producto</div><div class="sv">Cadena veneciana</div></div>
+          <div class="spec"><div class="sk">Material</div><div class="sv">Plata 925</div></div>
+          <div class="spec"><div class="sk">Largo</div><div class="sv">45 cm</div></div>
+          <div class="spec"><div class="sk">Peso estimado</div><div class="sv">12 g</div></div>
+          <div class="spec"><div class="sk">Entrega al cliente</div><div class="sv">10 jul 2026</div></div>
+          <div class="spec"><div class="sk">Grabado</div><div class="sv">—</div></div>
+        </div>
+
+        <!-- CU-3.3 · Etapas productivas -->
+        <div class="stage-sec">
+          <h3>Etapa productiva</h3>
+          <div class="sh">Actualiza el avance conforme progresa la fabricación. Cada transición se registra con marca de tiempo y responsable.</div>
+
+          <div class="stepper">
+            <div class="stage done">
+              <div class="rail"></div>
+              <div class="mk">✓</div>
+              <div class="si">
+                <div class="sname">Generación</div>
+                <div class="stime">02 jul 2026, 09:15 · David Mora</div>
+              </div>
+            </div>
+            <div class="stage current">
+              <div class="rail"></div>
+              <div class="mk">2</div>
+              <div class="si">
+                <div class="sname">Producción en taller</div>
+                <div class="stime">En curso desde 03 jul 2026, 11:00 · David Mora</div>
+              </div>
+            </div>
+            <div class="stage-action">
+              <button class="btn btn-primary">Avanzar a «Rollos y enchapes»</button>
+            </div>
+            <div class="stage pending" style="margin-top:18px;">
+              <div class="rail"></div>
+              <div class="mk">3</div>
+              <div class="si"><div class="sname">Rollos y enchapes</div></div>
+            </div>
+            <div class="stage pending">
+              <div class="rail"></div>
+              <div class="mk">4</div>
+              <div class="si"><div class="sname">Revisión de calidad</div></div>
+            </div>
+            <div class="stage pending">
+              <div class="mk">5</div>
+              <div class="si"><div class="sname">Entrega al cliente</div></div>
+            </div>
+          </div>
+
+          <div class="foot-note">Cada transición de etapa se registra con marca de tiempo y responsable. El historial completo queda disponible en el registro de trazabilidad de la orden.</div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

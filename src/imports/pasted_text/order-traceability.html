@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trazabilidad de orden — Joyería Xavier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:#1A1613; --ink-soft:#4A423A; --ink-muted:#857C70;
+    --gold:#8C6A3F; --gold-light:#B8956A; --gold-wash:#EFE6D6;
+    --ivory:#F5F1EA; --sand:#EDE8DF; --white:#FFFFFF; --line:#DED7C9;
+    --sage:#6B8560; --sage-bg:#E7EEE3; --amber:#B8862F; --amber-bg:#F5EAD3;
+    --terra:#B0654A; --terra-bg:#F3E1DA; --slate:#5E6B78; --slate-bg:#E5E9ED;
+    --radius:10px; --radius-sm:6px;
+    --shadow:0 1px 3px rgba(26,22,19,.08), 0 4px 16px rgba(26,22,19,.05);
+    --font-display:'Fraunces',Georgia,serif; --font-body:'Inter',system-ui,sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:var(--font-body); color:var(--ink); background:var(--sand); line-height:1.5; min-height:100vh; }
+
+  .panelbar { background:var(--ink); color:#fff; padding:0 22px; display:flex; align-items:center; gap:18px; height:58px; }
+  .brand { font-family:var(--font-display); font-size:19px; font-weight:500; }
+  .brand span { color:var(--gold-light); }
+  .panelbar nav { display:flex; gap:4px; margin-left:14px; }
+  .panelbar nav a { color:rgba(255,255,255,.7); font-size:13.5px; font-weight:500; padding:7px 13px; border-radius:var(--radius-sm); text-decoration:none; }
+  .panelbar nav a.active { background:rgba(255,255,255,.1); color:#fff; }
+  .panelbar .user { margin-left:auto; display:flex; align-items:center; gap:9px; font-size:13px; }
+  .avatar { width:30px; height:30px; border-radius:50%; background:var(--gold); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; }
+
+  .wrap { max-width:860px; margin:0 auto; padding:22px; }
+  .crumb { font-size:13px; color:var(--ink-muted); margin-bottom:10px; }
+  .crumb a { color:var(--gold); text-decoration:none; }
+
+  /* Cabecera de la orden */
+  .order-head { background:var(--white); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:22px 24px; margin-bottom:20px; }
+  .oh-top { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .oh-top h1 { font-family:var(--font-display); font-size:26px; font-weight:500; }
+  .badge { display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:600; padding:3px 10px; border-radius:100px; }
+  .badge::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
+  .b-sage { color:var(--sage); background:var(--sage-bg); }
+  .readonly { margin-left:auto; font-size:11.5px; color:var(--ink-muted); display:flex; align-items:center; gap:6px; font-style:italic; }
+  .readonly .lock { font-style:normal; }
+  .oh-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  .oh-item .k { font-size:11px; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-muted); font-weight:600; }
+  .oh-item .v { font-size:14px; font-weight:600; margin-top:3px; }
+
+  /* Timeline */
+  .tl-card { background:var(--white); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:22px 24px 26px; }
+  .tl-card h2 { font-size:14px; font-weight:700; margin-bottom:4px; }
+  .tl-card .th { font-size:12.5px; color:var(--ink-muted); margin-bottom:22px; }
+
+  .timeline { position:relative; }
+  .ev { display:flex; gap:16px; position:relative; padding-bottom:22px; }
+  .ev:last-child { padding-bottom:0; }
+  .ev .rail { position:absolute; left:15px; top:30px; bottom:-2px; width:2px; background:var(--sand); }
+  .ev:last-child .rail { display:none; }
+  .ev .mk { width:32px; height:32px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:14px; z-index:1; }
+  .ev.stage-ev .mk { background:var(--sage); color:#fff; }
+  .ev.create-ev .mk { background:var(--gold); color:#fff; }
+  .ev.ack-ev .mk { background:var(--slate); color:#fff; }
+  .ev .body { flex:1; padding-top:3px; }
+  .ev .etitle { font-size:14.5px; font-weight:600; }
+  .ev .edesc { font-size:13px; color:var(--ink-soft); margin-top:2px; }
+  .ev .emeta { display:flex; align-items:center; gap:14px; margin-top:7px; font-size:12px; color:var(--ink-muted); }
+  .ev .emeta .who { display:inline-flex; align-items:center; gap:6px; }
+  .ev .emeta .who .wa { width:20px; height:20px; border-radius:50%; background:var(--sand); display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:700; color:var(--ink-soft); }
+  .ev .emeta .role-tag { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.03em; padding:1px 7px; border-radius:4px; }
+  .rt-asesor { background:var(--gold-wash); color:var(--gold); }
+  .rt-taller { background:var(--slate-bg); color:var(--slate); }
+
+  .current-flag { align-self:flex-start; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; background:var(--gold); color:#fff; padding:2px 9px; border-radius:100px; margin-top:5px; }
+
+  @media (max-width:720px){ .oh-grid{grid-template-columns:1fr 1fr;} .panelbar nav{display:none;} }
+</style>
+</head>
+<body>
+
+  <div class="panelbar">
+    <div class="brand">Joyería <span>Xavier</span></div>
+    <nav>
+      <a href="#" class="active">Órdenes</a>
+    </nav>
+    <div class="user"><span>Olga Rojas</span><div class="avatar">OR</div></div>
+  </div>
+
+  <div class="wrap">
+    <div class="crumb"><a href="#">Órdenes</a> › <a href="#">#ORD-1042</a> › Historial de trazabilidad</div>
+
+    <!-- Cabecera -->
+    <div class="order-head">
+      <div class="oh-top">
+        <h1>#ORD-1042</h1>
+        <span class="badge b-sage">En producción</span>
+        <span class="readonly"><span class="lock">🔒</span> Vista de solo consulta</span>
+      </div>
+      <div class="oh-grid">
+        <div class="oh-item"><div class="k">Cliente</div><div class="v">Carla Méndez</div></div>
+        <div class="oh-item"><div class="k">Producto</div><div class="v">Cadena veneciana · Plata 925</div></div>
+        <div class="oh-item"><div class="k">Emisión</div><div class="v">01 jul 2026</div></div>
+        <div class="oh-item"><div class="k">Entrega al cliente</div><div class="v">10 jul 2026</div></div>
+      </div>
+    </div>
+
+    <!-- Timeline de transiciones -->
+    <div class="tl-card">
+      <h2>Historial de transiciones</h2>
+      <div class="th">Secuencia completa de eventos de la orden. Cada transición se conserva con marca de tiempo y responsable para garantizar la trazabilidad (RF-03).</div>
+
+      <div class="timeline">
+
+        <div class="ev create-ev">
+          <div class="rail"></div>
+          <div class="mk">＋</div>
+          <div class="body">
+            <div class="etitle">Orden creada</div>
+            <div class="edesc">Registro digital de la orden a partir del pedido confirmado del cliente.</div>
+            <div class="emeta">
+              <span>01 jul 2026 · 15:20</span>
+              <span class="who"><span class="wa">MF</span> María Flores</span>
+              <span class="role-tag rt-asesor">Asesor comercial</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ev ack-ev">
+          <div class="rail"></div>
+          <div class="mk">✓</div>
+          <div class="body">
+            <div class="etitle">Acuse de recibo confirmado</div>
+            <div class="edesc">El taller reconoce la recepción. La orden pasa a «en producción».</div>
+            <div class="emeta">
+              <span>01 jul 2026 · 16:05</span>
+              <span class="who"><span class="wa">DM</span> David Mora</span>
+              <span class="role-tag rt-taller">Equipo de taller</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ev stage-ev">
+          <div class="rail"></div>
+          <div class="mk">1</div>
+          <div class="body">
+            <div class="etitle">Etapa: Generación</div>
+            <div class="edesc">Inicio de la fabricación de la pieza.</div>
+            <div class="emeta">
+              <span>02 jul 2026 · 09:15</span>
+              <span class="who"><span class="wa">DM</span> David Mora</span>
+              <span class="role-tag rt-taller">Equipo de taller</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ev stage-ev">
+          <div class="mk">2</div>
+          <div class="body">
+            <div class="etitle">Etapa: Producción en taller</div>
+            <div class="edesc">Elaboración de la cadena en curso.</div>
+            <div class="emeta">
+              <span>03 jul 2026 · 11:00</span>
+              <span class="who"><span class="wa">DM</span> David Mora</span>
+              <span class="role-tag rt-taller">Equipo de taller</span>
+            </div>
+            <div class="current-flag">Etapa actual</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
